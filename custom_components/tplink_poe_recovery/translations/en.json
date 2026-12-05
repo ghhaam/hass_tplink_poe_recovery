@@ -1,0 +1,43 @@
+{
+  "config": {
+    "title": "TP-Link PoE Auto Recovery",
+    "step": {
+      "user": {
+        "title": "TP-Link PoE Auto Recovery",
+        "description": "Address and login of the TP-Link Easy Smart switch.",
+        "data": {
+          "host": "Host",
+          "username": "Username",
+          "password": "Password",
+          "scan_interval": "Update interval (seconds)",
+          "create_port_switches": "Per-port PoE Auto Recovery switches",
+          "create_port_sensors": "Per-port statistics sensors"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-enter the switch password",
+        "description": "The switch rejected the stored password. Please enter the current one.",
+        "data": {
+          "password": "Password"
+        }
+      },
+      "init": {
+        "title": "TP-Link PoE Auto Recovery options",
+        "data": {
+          "scan_interval": "Update interval (seconds)",
+          "create_port_switches": "Per-port PoE Auto Recovery switches",
+          "create_port_sensors": "Per-port statistics sensors"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The switch could not be reached.",
+      "invalid_auth": "Invalid username or password.",
+      "recovery_not_supported": "This switch has no PoE Auto Recovery page."
+    },
+    "abort": {
+      "already_configured": "This switch is already configured.",
+      "reauth_successful": "The stored password has been updated."
+    }
+  }
+}

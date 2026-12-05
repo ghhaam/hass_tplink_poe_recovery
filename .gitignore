@@ -1,0 +1,11 @@
+# Zugangsdaten des Switches — niemals einchecken.
+access.md
+
+# Referenzmaterial vom Gerät (Screenshots, gespeicherte Weboberfläche).
+*.png
+PoeRecoveryRpm.htm
+PoeRecoveryRpm_files/
+
+# Python-Restbestände.
+__pycache__/
+*.pyc
