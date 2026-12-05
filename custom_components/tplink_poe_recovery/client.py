@@ -45,12 +45,12 @@ TIP_SUCCESS = "Operation successful."
 
 # Fehlercodes des logonInfo-Feldes aus der Login-Seite des Switches.
 AUTH_MESSAGES = {
-    1: "Benutzername oder Passwort ist falsch.",
-    2: "Dieser Benutzer darf sich nicht anmelden.",
-    3: "Die maximale Anzahl erlaubter Benutzer ist erreicht.",
-    4: "Die maximale Anzahl gleichzeitiger Anmeldungen ist erreicht.",
-    5: "Die Sitzung ist abgelaufen.",
-    6: "Der Switch verlangt zuerst ein neues Passwort in der Weboberfläche.",
+    1: "Invalid username or password.",
+    2: "This user is not allowed to log in.",
+    3: "The maximum number of allowed users is reached.",
+    4: "The maximum number of simultaneous logins is reached.",
+    5: "The session has expired.",
+    6: "The switch requires a new password in its web interface first.",
 }
 
 
@@ -156,12 +156,12 @@ def parse_recovery_state(body: str) -> RecoveryState:
     port_block = re.search(r"portRecoveryConfig\s*=\s*\{(.*?)\};", body, re.S)
     if not global_block or not port_block:
         raise TpLinkRequestError(
-            "Die PoE-Auto-Recovery-Seite konnte nicht gelesen werden."
+            "The PoE Auto Recovery page could not be parsed."
         )
 
     status_match = re.search(r"global_status\s*:\s*(\d+)", global_block.group(1))
     if not status_match:
-        raise TpLinkRequestError("Der globale Status fehlt in der Antwort.")
+        raise TpLinkRequestError("The global status is missing from the switch's response.")
     global_enabled = status_match.group(1) == "1"
 
     block = port_block.group(1)
@@ -211,7 +211,7 @@ def parse_device_info(body: str) -> DeviceInfo:
     """SystemInfoRpm.htm in DeviceInfo übersetzen."""
     block = re.search(r"info_ds\s*=\s*\{(.*?)\};", body, re.S)
     if not block:
-        raise TpLinkRequestError("Die Systeminformationen fehlen in der Antwort.")
+        raise TpLinkRequestError("The system information is missing from the switch's response.")
     block = block.group(1)
     return DeviceInfo(
         description=_get_str(_string_array(block, "descriStr"), 0),
@@ -280,7 +280,7 @@ class TpLinkPoeClient:
                 self._logged_in = False
                 time.sleep(0.4)
         raise TpLinkRequestError(
-            f"Der Switch antwortet nicht auf {path}: {last_error}"
+            f"The switch did not answer {path}: {last_error}"
         )
 
     def _page(self, path: str, data: dict | None = None) -> str:
@@ -295,7 +295,7 @@ class TpLinkPoeClient:
                 self.login()
                 body = self._raw(path, data)
                 if "logonInfo" in body:
-                    raise TpLinkAuthError("Anmeldung am Switch fehlgeschlagen.")
+                    raise TpLinkAuthError("Logging in to the switch failed.")
             return body
 
     def login(self) -> None:
@@ -310,14 +310,14 @@ class TpLinkPoeClient:
             _LOGGER.debug("Angemeldet am Switch %s", self.host)
             return
         self._logged_in = False
-        raise TpLinkAuthError(AUTH_MESSAGES.get(code, "Login fehlgeschlagen."))
+        raise TpLinkAuthError(AUTH_MESSAGES.get(code, "Login failed."))
 
     def _check_tip(self, body: str) -> None:
         """Die Bestätigung des Switches prüfen."""
         tip = _tip(body)
         if tip == TIP_SUCCESS:
             return
-        raise TpLinkRequestError(tip or "Der Switch hat die Änderung nicht bestätigt.")
+        raise TpLinkRequestError(tip or "The switch did not confirm the change.")
 
     # ------------------------------------------------------------------
     #  Öffentliche Funktionen
@@ -347,8 +347,8 @@ class TpLinkPoeClient:
         """
         if enabled and not port.ping_ip:
             raise TpLinkRequestError(
-                f"Port {port.number} hat keine Ping-IP konfiguriert — PoE Auto "
-                "Recovery kann für diesen Port nicht aktiviert werden."
+                f"Port {port.number} has no Ping IP Address configured, so PoE Auto "
+                "Recovery cannot be enabled for this port."
             )
         body = self._page(
             URL_SET_PORT,
@@ -371,7 +371,7 @@ class TpLinkPoeClient:
             new_port = state.port(port.number)
             if new_port is None or not new_port.enabled:
                 raise TpLinkRequestError(
-                    f"Port {port.number} wurde nicht aktiviert — Ping-IP prüfen."
+                    f"Port {port.number} was not enabled — check its Ping IP Address."
                 )
         return state
 

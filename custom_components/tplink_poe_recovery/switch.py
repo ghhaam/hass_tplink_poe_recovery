@@ -100,12 +100,12 @@ class TpLinkPortRecoverySwitch(TpLinkPoeEntity, SwitchEntity):
         """PoE Auto Recovery dieses Ports einschalten."""
         port = self._port
         if port is None:
-            raise HomeAssistantError(f"Port {self._number} fehlt in der Antwort des Switches.")
+            raise HomeAssistantError(f"Port {self._number} is missing from the switch's response.")
         if not port.ping_ip:
             raise HomeAssistantError(
-                f"Port {self._number} hat keine Ping-IP konfiguriert. PoE Auto Recovery "
-                "kann für diesen Port erst aktiviert werden, nachdem in der "
-                "Switch-Weboberfläche eine Ping-IP eingetragen ist."
+                f"Port {self._number} has no Ping IP Address configured. PoE Auto Recovery "
+                "can only be enabled for this port after a Ping IP Address is set in the "
+                "switch's web interface."
             )
         await self._async_turn(True)
 
@@ -117,7 +117,7 @@ class TpLinkPortRecoverySwitch(TpLinkPoeEntity, SwitchEntity):
         """Schreibbefehl senden und den gelesenen Zustand übernehmen."""
         port = self._port
         if port is None:
-            raise HomeAssistantError(f"Port {self._number} fehlt in der Antwort des Switches.")
+            raise HomeAssistantError(f"Port {self._number} is missing from the switch's response.")
         client = self.coordinator.client
         try:
             await self.async_apply(lambda: client.set_port_recovery(port, enabled))
