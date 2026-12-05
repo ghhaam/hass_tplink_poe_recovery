@@ -31,6 +31,20 @@ firmware version and MAC address, so all entities land on one device card.
 Copy `custom_components/tplink_poe_recovery` into
 `<home-assistant-config>/custom_components/` and restart Home Assistant.
 
+## Logo
+
+The integration ships its own brand images in
+`custom_components/tplink_poe_recovery/brand/` (icon, logo, @2x and dark
+variants). Home Assistant serves these for the integration's icon and device
+card — custom integrations with a `brand` folder take precedence over the
+brand CDN. The files are self-made (a teal tile with `poe`, a `poe recovery`
+wordmark), in the style of TP-Link's brand colour, deliberately **not** the
+TP-Link trademark, so there are no licensing issues.
+
+Entity icons stay MDI (`mdi:autorenew` for the global switch,
+`mdi:power-plug` for the port switches); Home Assistant entity icons cannot be
+image files.
+
 ## Configuration
 
 Settings → Integrations → **Add Integration** → **TP-Link PoE Auto Recovery**,
