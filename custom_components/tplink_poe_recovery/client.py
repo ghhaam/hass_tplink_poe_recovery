@@ -240,17 +240,25 @@ class TpLinkPoeClient:
         self.password = password
         self.timeout = timeout
         self._base_url = f"http://{host}/"
-        self._jar = http.cookiejar.CookieJar()
-        self._opener = urllib.request.build_opener(
-            urllib.request.HTTPCookieProcessor(self._jar)
-        )
+        self._jar: http.cookiejar.CookieJar | None = None
+        self._opener: urllib.request.OpenerDirector | None = None
         self._lock = threading.Lock()
         self._logged_in = False
+
+    def _get_opener(self) -> urllib.request.OpenerDirector:
+        """Die Sitzung erst im Ausführungsthread anlegen (kein Blockieren im Event-Loop)."""
+        if self._opener is None:
+            self._jar = http.cookiejar.CookieJar()
+            self._opener = urllib.request.build_opener(
+                urllib.request.HTTPCookieProcessor(self._jar)
+            )
+        return self._opener
 
     def close(self) -> None:
         """Sitzung verwerfen; der nächste Aufruf meldet sich neu an."""
         self._logged_in = False
-        self._jar.clear()
+        self._opener = None
+        self._jar = None
 
     # ------------------------------------------------------------------
     #  HTTP
@@ -263,7 +271,7 @@ class TpLinkPoeClient:
         last_error: Exception | None = None
         for attempt in range(2):
             try:
-                with self._opener.open(request, timeout=self.timeout) as response:
+                with self._get_opener().open(request, timeout=self.timeout) as response:
                     return response.read().decode("gb18030", "replace")
             except (
                 http.client.RemoteDisconnected,
